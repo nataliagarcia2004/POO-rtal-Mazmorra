@@ -3,10 +3,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 
+package mazmorra;
+
 /**
  *
  * @author Natalia Garcia
  */
-public class claseprueba1 {
-    //prueba 2
+public class prueba1 {
+
 }
