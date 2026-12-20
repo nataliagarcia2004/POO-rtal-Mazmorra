@@ -16,10 +16,13 @@ public class Municion extends Objeto {
     private int cantidad;
     private final TipoMunicion tipo;
 
-    public Municion(String nombre, TipoMunicion tipo,
-            int cantidad) {
-
+    public Municion(String nombre, TipoMunicion tipo, int cantidad) {
         super(nombre);
+
+        if (tipo == null) {
+            throw new IllegalArgumentException(
+                    "El tipo de municion no puede ser nulo");
+        }
 
         if (cantidad < 0) {
             throw new IllegalArgumentException(

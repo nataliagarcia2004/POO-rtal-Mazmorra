@@ -24,6 +24,7 @@ public class Personaje extends Entidad {
 
     private int puntos;
     private int accionesRestantes;
+    private boolean equipamientoInicialRealizado;
 
     private final List<Objeto> inventario;
 
@@ -51,6 +52,7 @@ public class Personaje extends Entidad {
 
         this.puntos = 0;
         this.accionesRestantes = estaVivo() ? 2 : 0;
+        this.equipamientoInicialRealizado = false;
 
         this.inventario = new ArrayList<>();
 
@@ -223,14 +225,20 @@ public class Personaje extends Entidad {
     }
 
     public boolean equiparArmaInicial(Arma a) {
-        if (!estaVivo()
-                || manoDerecha != null
-                || manoIzquierda != null) {
-
+        if (equipamientoInicialRealizado
+            || !estaVivo()
+            || manoDerecha != null
+            || manoIzquierda != null) {
             return false;
         }
 
-        return colocarArma(a, true);
+        if (!colocarArma(a, true)) {
+            return false;
+        }
+
+        equipamientoInicialRealizado = true;
+
+        return true;
     }
 
     public void desequipar(Objeto o) {

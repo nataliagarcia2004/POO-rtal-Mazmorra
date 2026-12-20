@@ -17,6 +17,12 @@ public class Armadura extends Objeto {
 
     public Armadura(String nombre, int poderProteccion) {
         super(nombre);
+
+        if (poderProteccion < 0) {
+            throw new IllegalArgumentException(
+                    "La proteccion no puede ser negativa");
+        }
+
         this.poderProteccion = poderProteccion;
     }
 
