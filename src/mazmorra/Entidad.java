@@ -68,8 +68,28 @@ public abstract class Entidad implements Serializable {
         return casilla;
     }
 
-    void setCasilla(Casilla casilla) {
-        this.casilla = casilla;
+    void setCasilla(Casilla nueva) {
+        if (casilla == nueva) {
+            return;
+        }
+
+        if (nueva != null
+                && (!nueva.esTransitable()
+                || !nueva.estaLibre())) {
+
+            throw new IllegalArgumentException(
+                    "Casilla no disponible");
+        }
+
+        if (casilla != null) {
+            casilla.setOcupante(null);
+        }
+
+        casilla = nueva;
+
+        if (casilla != null) {
+            casilla.setOcupante(this);
+        }
     }
 
     public void recibirDanio(int danio) {

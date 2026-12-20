@@ -21,7 +21,16 @@ public class Casilla implements Serializable {
     private final int y;
     private boolean obstaculo;
 
+    private Entidad ocupante;
+    private Contenedor contenedor;
+
     public Casilla(int x, int y, boolean obstaculo) {
+
+        if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+            throw new IllegalArgumentException(
+                    "Coordenadas fuera del tablero");
+        }
+
         this.x = x;
         this.y = y;
         this.obstaculo = obstaculo;
@@ -33,5 +42,34 @@ public class Casilla implements Serializable {
 
     public int getY() {
         return y;
+    }
+
+    public Entidad getOcupante() {
+        return ocupante;
+    }
+
+    public Contenedor getContenedor() {
+        return contenedor;
+    }
+
+    public boolean esTransitable() {
+        return !obstaculo;
+    }
+
+    public boolean estaLibre() {
+        return ocupante == null && contenedor == null;
+    }
+
+    public int distanciaA(Casilla otra) {
+        return Math.abs(x - otra.x)
+                + Math.abs(y - otra.y);
+    }
+
+    void setOcupante(Entidad ocupante) {
+        this.ocupante = ocupante;
+    }
+
+    void setContenedor(Contenedor contenedor) {
+        this.contenedor = contenedor;
     }
 }

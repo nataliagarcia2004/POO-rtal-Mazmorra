@@ -47,7 +47,7 @@ public class Personaje extends Entidad {
         this.manaMax = mana;
 
         this.puntos = 0;
-        this.accionesRestantes = 2;
+        this.accionesRestantes = estaVivo() ? 2 : 0;
 
         this.inventario = new ArrayList<>();
         this.armadura = null;
@@ -215,5 +215,98 @@ public class Personaje extends Entidad {
 
     private boolean puedeRealizarAccion() {
         return estaVivo() && accionesRestantes > 0;
+    }
+    
+    public void descansar() {
+        if (!puedeRealizarAccion()) {
+            return;
+        }
+
+        energia = energiaMax;
+        mana = manaMax;
+
+        recuperarSalud(1);
+
+        accionesRestantes--;
+    }
+    
+    public boolean mover(Casilla destino) {
+
+        Casilla origen = getCasilla();
+
+        if (!puedeRealizarAccion()
+                || origen == null
+                || destino == null
+                || origen.distanciaA(destino) != 1
+                || !destino.esTransitable()
+                || !destino.estaLibre()) {
+
+            return false;
+        }
+
+        setCasilla(destino);
+
+        accionesRestantes--;
+
+        return true;
+    }
+
+
+    public void buscar(Contenedor c) {
+
+        if (!puedeRealizarAccion()
+                || c == null
+                || getCasilla() == null
+                || getCasilla().distanciaA(c.getCasilla()) != 1) {
+
+            return;
+        }
+
+        List<Objeto> encontrados = c.vaciarObjetos();
+
+        if (encontrados.isEmpty()) {
+            return;
+        }
+
+        for (Objeto o : encontrados) {
+            agregarObjeto(o);
+        }
+
+        accionesRestantes--;
+    }
+
+
+    public int calcularPuntuacion() {
+
+        puntos = 0;
+
+        for (Objeto o : inventario) {
+            puntos += o.getValorOro();
+        }
+
+        return puntos;
+    }
+
+
+    public boolean tieneReliquia() {
+
+        for (Objeto o : inventario) {
+            if (o instanceof Reliquia) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    @Override
+    public void recibirDanio(int danio) {
+
+        super.recibirDanio(danio);
+
+        if (!estaVivo()) {
+            accionesRestantes = 0;
+        }
     }
 }
