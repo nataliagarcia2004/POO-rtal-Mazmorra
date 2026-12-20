@@ -26,7 +26,10 @@ public class Personaje extends Entidad {
     private int accionesRestantes;
 
     private final List<Objeto> inventario;
+
     private Armadura armadura;
+    private Arma manoDerecha;
+    private Arma manoIzquierda;
 
     public Personaje(String nombre, int saludMax, int salud,
             int fuerza, int destreza, int habilidadMagica,
@@ -50,7 +53,10 @@ public class Personaje extends Entidad {
         this.accionesRestantes = estaVivo() ? 2 : 0;
 
         this.inventario = new ArrayList<>();
+
         this.armadura = null;
+        this.manoDerecha = null;
+        this.manoIzquierda = null;
     }
 
     @Override
@@ -86,6 +92,18 @@ public class Personaje extends Entidad {
         return accionesRestantes;
     }
 
+    public Armadura getArmadura() {
+        return armadura;
+    }
+
+    public Arma getManoDerecha() {
+        return manoDerecha;
+    }
+
+    public Arma getManoIzquierda() {
+        return manoIzquierda;
+    }
+
     public void consumirEnergia(int cantidad) {
         if (cantidad < 0 || cantidad > energia) {
             throw new IllegalArgumentException(
@@ -114,6 +132,7 @@ public class Personaje extends Entidad {
         }
 
         inventario.add(o);
+
         return true;
     }
 
@@ -123,20 +142,20 @@ public class Personaje extends Entidad {
 
     public Municion buscarMunicion(TipoMunicion tipo) {
         for (Objeto o : inventario) {
+
             if (o instanceof Municion) {
+
                 Municion m = (Municion) o;
 
-                if (m.getTipo() == tipo && m.getCantidad() > 0) {
+                if (m.getTipo() == tipo
+                        && m.getCantidad() > 0) {
+
                     return m;
                 }
             }
         }
 
         return null;
-    }
-
-    public Armadura getArmadura() {
-        return armadura;
     }
 
     public boolean equipar(Armadura a) {
@@ -158,57 +177,160 @@ public class Personaje extends Entidad {
         return true;
     }
 
+    private boolean colocarArma(Arma a, boolean derecha) {
+        if (a == null || !tieneObjeto(a) || a.isRota()) {
+            return false;
+        }
+
+        if (derecha) {
+
+            if (manoDerecha == a) {
+                return false;
+            }
+
+            if (manoIzquierda == a) {
+                manoIzquierda = null;
+            }
+
+            manoDerecha = a;
+
+        } else {
+
+            if (manoIzquierda == a) {
+                return false;
+            }
+
+            if (manoDerecha == a) {
+                manoDerecha = null;
+            }
+
+            manoIzquierda = a;
+        }
+
+        return true;
+    }
+
+    public boolean equipar(Arma a, boolean manoDerecha) {
+        if (!puedeRealizarAccion()
+                || !colocarArma(a, manoDerecha)) {
+
+            return false;
+        }
+
+        accionesRestantes--;
+
+        return true;
+    }
+
+    public boolean equiparArmaInicial(Arma a) {
+        if (!estaVivo()
+                || manoDerecha != null
+                || manoIzquierda != null) {
+
+            return false;
+        }
+
+        return colocarArma(a, true);
+    }
+
     public void desequipar(Objeto o) {
         if (!puedeRealizarAccion() || o == null) {
             return;
         }
 
         if (armadura == o) {
+
             armadura = null;
-            accionesRestantes--;
+
+        } else if (manoDerecha == o) {
+
+            manoDerecha = null;
+
+        } else if (manoIzquierda == o) {
+
+            manoIzquierda = null;
+
+        } else {
+
+            return;
         }
+
+        accionesRestantes--;
+    }
+
+    private Objeto[] getEquipoActivo() {
+        return new Objeto[]{
+            armadura,
+
+            manoDerecha != null && !manoDerecha.isRota()
+                    ? manoDerecha : null,
+
+            manoIzquierda != null && !manoIzquierda.isRota()
+                    ? manoIzquierda : null
+        };
     }
 
     @Override
     public int getFuerza() {
-        int fuerzaTotal = super.getFuerza();
+        int total = super.getFuerza();
 
-        if (armadura instanceof ModificadorAtributos) {
-            ModificadorAtributos m = (ModificadorAtributos) armadura;
-            fuerzaTotal += m.getModificadorFuerza();
+        for (Objeto o : getEquipoActivo()) {
+
+            if (o instanceof ModificadorAtributos) {
+
+                ModificadorAtributos m =
+                        (ModificadorAtributos) o;
+
+                total += m.getModificadorFuerza();
+            }
         }
 
-        return fuerzaTotal;
+        return total;
     }
 
     @Override
     public int getDestreza() {
-        int destrezaTotal = super.getDestreza();
+        int total = super.getDestreza();
 
-        if (armadura instanceof ModificadorAtributos) {
-            ModificadorAtributos m = (ModificadorAtributos) armadura;
-            destrezaTotal += m.getModificadorDestreza();
+        for (Objeto o : getEquipoActivo()) {
+
+            if (o instanceof ModificadorAtributos) {
+
+                ModificadorAtributos m =
+                        (ModificadorAtributos) o;
+
+                total += m.getModificadorDestreza();
+            }
         }
 
-        return destrezaTotal;
+        return total;
     }
 
     @Override
     public int getHabilidadMagica() {
-        int habilidadTotal = super.getHabilidadMagica();
+        int total = super.getHabilidadMagica();
 
-        if (armadura instanceof ModificadorAtributos) {
-            ModificadorAtributos m = (ModificadorAtributos) armadura;
-            habilidadTotal += m.getModificadorHabilidadMagica();
+        for (Objeto o : getEquipoActivo()) {
+
+            if (o instanceof ModificadorAtributos) {
+
+                ModificadorAtributos m =
+                        (ModificadorAtributos) o;
+
+                total += m.getModificadorHabilidadMagica();
+            }
         }
 
-        return habilidadTotal;
+        return total;
     }
 
     public void iniciarTurno() {
         if (estaVivo()) {
+
             accionesRestantes = 2;
+
         } else {
+
             accionesRestantes = 0;
         }
     }
@@ -216,7 +338,7 @@ public class Personaje extends Entidad {
     private boolean puedeRealizarAccion() {
         return estaVivo() && accionesRestantes > 0;
     }
-    
+
     public void descansar() {
         if (!puedeRealizarAccion()) {
             return;
@@ -229,9 +351,8 @@ public class Personaje extends Entidad {
 
         accionesRestantes--;
     }
-    
-    public boolean mover(Casilla destino) {
 
+    public boolean mover(Casilla destino) {
         Casilla origen = getCasilla();
 
         if (!puedeRealizarAccion()
@@ -251,9 +372,7 @@ public class Personaje extends Entidad {
         return true;
     }
 
-
     public void buscar(Contenedor c) {
-
         if (!puedeRealizarAccion()
                 || c == null
                 || getCasilla() == null
@@ -269,28 +388,92 @@ public class Personaje extends Entidad {
         }
 
         for (Objeto o : encontrados) {
+
             agregarObjeto(o);
         }
 
         accionesRestantes--;
     }
 
+    public boolean recargarArma(Arma arma, Municion municion) {
+        if (!puedeRealizarAccion()
+                || arma == null
+                || municion == null
+                || !tieneObjeto(arma)
+                || !tieneObjeto(municion)
+                || arma.isRota()
+                || municion.getCantidad() <= 0) {
+
+            return false;
+        }
+
+        if (!arma.recargar(municion)) {
+            return false;
+        }
+
+        accionesRestantes--;
+
+        return true;
+    }
+
+    public Resultado atacar(Enemigo objetivo, Arma elegida) {
+        if (!puedeRealizarAccion()
+                || objetivo == null
+                || elegida == null
+                || !objetivo.estaVivo()
+                || elegida.isRota()
+                || !tieneObjeto(elegida)
+                || (manoDerecha != elegida
+                    && manoIzquierda != elegida)
+                || getCasilla() == null
+                || objetivo.getCasilla() == null) {
+
+            return null;
+        }
+
+        Resultado resultado =
+                elegida.calcularResultado(this, objetivo);
+
+        if (resultado == null) {
+            return null;
+        }
+
+        int danio = Math.max(0,
+                resultado.numeroImpactos()
+                - objetivo.getProteccion());
+
+        objetivo.recibirDanio(danio);
+
+        accionesRestantes--;
+
+        if (elegida.isRota()) {
+
+            if (manoDerecha == elegida) {
+                manoDerecha = null;
+            }
+
+            if (manoIzquierda == elegida) {
+                manoIzquierda = null;
+            }
+        }
+
+        return resultado;
+    }
 
     public int calcularPuntuacion() {
-
         puntos = 0;
 
         for (Objeto o : inventario) {
+
             puntos += o.getValorOro();
         }
 
         return puntos;
     }
 
-
     public boolean tieneReliquia() {
-
         for (Objeto o : inventario) {
+
             if (o instanceof Reliquia) {
                 return true;
             }
@@ -299,10 +482,8 @@ public class Personaje extends Entidad {
         return false;
     }
 
-
     @Override
     public void recibirDanio(int danio) {
-
         super.recibirDanio(danio);
 
         if (!estaVivo()) {
