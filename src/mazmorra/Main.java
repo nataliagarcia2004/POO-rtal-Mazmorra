@@ -6,6 +6,7 @@ package mazmorra;
 
 import java.util.List;
 import java.util.Scanner;
+import java.io.IOException;
 
 /**
  *
@@ -19,10 +20,12 @@ public class Main {
 
     private Scanner teclado;
     private Ranking ranking;
+    private GestorPartidas gestor;
 
     public Main() {
         teclado = new Scanner(System.in);
         ranking = new Ranking();
+        gestor = new GestorPartidas();
         ranking.cargarRanking(FICHERO_RANKING);
     }
 
@@ -42,9 +45,9 @@ public class Main {
             if (opcion.equals("1")) {
                 System.out.println("Nueva partida: todavia no esta hecha.");
             } else if (opcion.equals("2")) {
-                System.out.println("Importar partida: todavia no esta hecha.");
+                importarPartida();
             } else if (opcion.equals("3")) {
-                System.out.println("Cargar partida: todavia no esta hecha.");
+                cargarPartida();
             } else if (opcion.equals("4")) {
                 mostrarRanking();
             } else if (opcion.equals("5")) {
@@ -54,8 +57,29 @@ public class Main {
             }
         }
     }
-// Solo imprime el menu.
 
+    // Pide la ruta y prueba la lectura de la partida importada.
+    private void importarPartida() {
+        System.out.print("Ruta del archivo [" + FICHERO_PARTIDA_IMPORTADA + "]: ");
+        String ruta = teclado.nextLine().trim();
+
+        if (ruta.isEmpty()) {
+            ruta = FICHERO_PARTIDA_IMPORTADA;
+        }
+
+        try {
+            gestor.probarLectura(ruta);
+        } catch (IOException e) {
+            System.out.println("Error al importar: " + e.getMessage());
+        }
+    }
+
+    // Cargar partida: todavia depende de Juego.
+    private void cargarPartida() {
+        System.out.println("Cargar partida: todavia no esta hecha.");
+    }
+
+    // Solo imprime el menu.
     private void mostrarMenu() {
         System.out.println();
         System.out.println("=== PORTAL A LA MAZMORRA ===");
@@ -67,7 +91,7 @@ public class Main {
         System.out.print("Elige una opcion: ");
     }
 
-// Pide la copia ordenada a Ranking y la pinta con posicion.
+    // Pide la copia ordenada a Ranking y la pinta con posicion.
     private void mostrarRanking() {
         List<RegistroRanking> registros = ranking.obtenerRanking();
 
@@ -84,5 +108,4 @@ public class Main {
             }
         }
     }
-
 }
