@@ -107,5 +107,77 @@ public class Main {
                         + " - " + registro.puntos() + " puntos");
             }
         }
+
     }
+
+    // ---------- Mostrar información 
+// Mostrar  los datos y el inventario de un personaje.
+    private void mostrarPersonaje(Personaje p) {
+        System.out.println("====PERSONAJE ===");
+        System.out.println("Nombre: " + p.getNombre());
+        System.out.println("Salud: " + p.getSalud()
+                + "/" + p.getSaludMax());
+        System.out.println("Energia: " + p.getEnergia()
+                + "/" + p.getEnergiaMax());
+        System.out.println("Mana: " + p.getMana()
+                + "/" + p.getManaMax());
+        System.out.println("Acciones restantes: "
+                + p.getAccionesRestantes());
+
+        System.out.println("Fuerza: " + p.getFuerza());
+        System.out.println("Destreza: " + p.getDestreza());
+        System.out.println("Habilidad magica: "
+                + p.getHabilidadMagica());
+        System.out.println("Proteccion: " + p.getProteccion());
+
+        Arma manoDerecha = p.getManoDerecha();
+        if (manoDerecha == null) {
+            System.out.println("Mano derecha: -");
+        } else {
+            System.out.println("Mano derecha: " + manoDerecha.getNombre());
+        }
+
+        Arma manoIzquierda = p.getManoIzquierda();
+        if (manoIzquierda == null) {
+            System.out.println("Mano izquierda: -");
+        } else {
+            System.out.println("Mano izquierda: " + manoIzquierda.getNombre());
+        }
+
+        Armadura armadura = p.getArmadura();
+        if (armadura == null) {
+            System.out.println("Armadura: -");
+        } else {
+            System.out.println("Armadura: " + armadura.getNombre());
+        }
+
+        if (p.tieneReliquia()) {
+            System.out.println("Reliquia: si");
+        } else {
+            System.out.println("Reliquia: no");
+        }
+
+        System.out.println("Valor del inventario: "
+                + p.calcularPuntuacion() + " oro");
+
+        System.out.println("Inventario:");
+        List<Objeto> inventario = p.getInventario();
+
+        if (inventario.isEmpty()) {
+            System.out.println("  (vacio)");
+        } else {
+            for (Objeto objeto : inventario) {
+                System.out.println("  - " + objeto.getNombre());
+            }
+        }
+    }
+
+
+    
+    
+    
+    
+    
+    
+     
 }
