@@ -58,21 +58,22 @@ public class Main {
         }
     }
 
-    // Pide la ruta y prueba la lectura de la partida importada.
-    private void importarPartida() {
-        System.out.print("Ruta del archivo [" + FICHERO_PARTIDA_IMPORTADA + "]: ");
-        String ruta = teclado.nextLine().trim();
+  // Pide la ruta, lee el tablero y lo muestra.
+private void importarPartida() {
+    System.out.print("Ruta del archivo [" + FICHERO_PARTIDA_IMPORTADA + "]: ");
+    String ruta = teclado.nextLine().trim();
 
-        if (ruta.isEmpty()) {
-            ruta = FICHERO_PARTIDA_IMPORTADA;
-        }
-
-        try {
-            gestor.probarLectura(ruta);
-        } catch (IOException e) {
-            System.out.println("Error al importar: " + e.getMessage());
-        }
+    if (ruta.isEmpty()) {
+        ruta = FICHERO_PARTIDA_IMPORTADA;
     }
+
+    try {
+        gestor.leerTablero(ruta);
+        mostrarTablero(gestor.getTablero(), gestor.getSalida());
+    } catch (IOException | IllegalArgumentException e) {
+        System.out.println("Error al importar: " + e.getMessage());
+    }
+}
 
     // Cargar partida: todavia depende de Juego.
     private void cargarPartida() {
@@ -178,6 +179,44 @@ public class Main {
     
     
     
-    
+   //----------- TABLERO 
+    // Imprime el tablero 8x8: x es la columna e y es la fila
+public void mostrarTablero(Casilla[][] tablero, Casilla salida) {
+    System.out.println();
+    System.out.println("=== TABLERO ===");
+    System.out.println("  0 1 2 3 4 5 6 7");
+
+    for (int y = 0; y < 8; y++) {
+        System.out.print(y + " ");
+
+        for (int x = 0; x < 8; x++) {
+            Casilla casilla = tablero[x][y];
+            char simbolo;
+
+            if (casilla.getOcupante() instanceof Personaje) {
+                simbolo = 'P';
+            } else if (casilla.getOcupante() instanceof Enemigo) {
+                simbolo = 'E';
+            } else if (casilla.getContenedor() != null) {
+                simbolo = 'C';
+            } else if (salida != null
+                    && salida.getX() == x
+                    && salida.getY() == y) {
+                simbolo = 'S';
+            } else if (!casilla.esTransitable()) {
+                simbolo = '#';
+            } else {
+                simbolo = '.';
+            }
+
+            System.out.print(simbolo + " ");
+        }
+
+        System.out.println();
+    }
+System.out.println();
+    System.out.println("P personaje | E enemigo | C contenedor");
+    System.out.println("S salida | # obstaculo | . vacio");
+}
      
 }
