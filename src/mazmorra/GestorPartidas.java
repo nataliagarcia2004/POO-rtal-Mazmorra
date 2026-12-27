@@ -15,6 +15,21 @@ import java.util.List;
  * @author figue
  */
 public class GestorPartidas {
+    // Tablero leido de la partida importada.
+private Casilla[][] tablero;
+private Casilla salida;
+private List<Personaje> personajes;
+private List<Enemigo> enemigos;
+private List<Contenedor> contenedores;
+
+public Casilla[][] getTablero() {
+    return tablero;
+}
+
+public Casilla getSalida() {
+    return salida;
+}
+
     // Lee todas las lineas del fichero
 
     private List<String> leerLineas(String ruta) throws IOException {
@@ -136,6 +151,128 @@ public class GestorPartidas {
                 + contenedores + " contenedores, " + personajes + " personajes, "
                 + enemigos + " enemigos, " + objetos + " objetos.");
     }
+    
+    // Lee Partida.txt y crea el tablero con sus elementos.
+public void leerTablero(String ruta) throws IOException {
+    List<String> lineas = leerLineas(ruta);
+
+    tablero = new Casilla[8][8];
+    salida = null;
+    personajes = new ArrayList<>();
+    enemigos = new ArrayList<>();
+    contenedores = new ArrayList<>();
+
+    for (int x = 0; x < 8; x++) {
+        for (int y = 0; y < 8; y++) {
+            tablero[x][y] = new Casilla(x, y, false);
+        }
+    }
+
+    int i = 0;
+    while (i < lineas.size()) {
+        int nLinea = i + 1;
+        String linea = lineas.get(i);
+        i++;
+
+        if (linea.trim().isEmpty()) {
+            continue;
+        }
+
+        String[] c = dividir(linea);
+
+        if (c[0].equals("OBS")) {
+            if ((c.length - 1) % 2 != 0) {
+                throw new IOException("Linea " + nLinea
+                        + ": OBS con numero impar de coordenadas");
+            }
+
+            for (int k = 1; k < c.length; k += 2) {
+                int x = numero(c[k], nLinea);
+                int y = numero(c[k + 1], nLinea);
+                casillaEn(x, y, nLinea);
+                tablero[x][y] = new Casilla(x, y, true);
+            }
+
+        } else if (c[0].equals("EXIT")) {
+            exigirCampos(c, 3, nLinea);
+            int x = numero(c[1], nLinea);
+            int y = numero(c[2], nLinea);
+            salida = casillaEn(x, y, nLinea);
+
+        } else if (c[0].equals("CONT")) {
+            exigirCampos(c, 5, nLinea);
+            int n = numero(c[1], nLinea);
+            int x = numero(c[3], nLinea);
+            int y = numero(c[4], nLinea);
+
+            Contenedor contenedor =
+                    new Contenedor(c[2], casillaEn(x, y, nLinea));
+            contenedores.add(contenedor);
+
+            i = saltarObjetos(lineas, i, n);
+
+        } else if (c[0].equals("PE")) {
+            exigirCampos(c, 12, nLinea);
+
+            Personaje personaje = new Personaje(
+                    c[1],
+                    numero(c[2], nLinea),
+                    numero(c[3], nLinea),
+                    numero(c[4], nLinea),
+                    numero(c[5], nLinea),
+                    numero(c[6], nLinea),
+                    numero(c[7], nLinea),
+                    numero(c[8], nLinea));
+
+            int x = numero(c[9], nLinea);
+            int y = numero(c[10], nLinea);
+            personaje.setCasilla(casillaEn(x, y, nLinea));
+            personajes.add(personaje);
+
+            int n = numero(c[11], nLinea);
+            i = saltarObjetos(lineas, i, n);
+
+        } else if (c[0].equals("ER") || c[0].equals("EM")
+                || c[0].equals("EH") || c[0].equals("ET")) {
+
+            exigirCampos(c, 4, nLinea);
+
+            TipoEnemigo tipo;
+            if (c[0].equals("ER")) {
+                tipo = TipoEnemigo.REVENANT;
+            } else if (c[0].equals("EM")) {
+                tipo = TipoEnemigo.MYRIA;
+            } else if (c[0].equals("EH")) {
+                tipo = TipoEnemigo.HELLFONT;
+            } else {
+                tipo = TipoEnemigo.TROLL;
+            }
+
+            int salud = numero(c[1], nLinea);
+            int x = numero(c[2], nLinea);
+            int y = numero(c[3], nLinea);
+
+            Enemigo enemigo =
+                    new Enemigo(tipo, salud, casillaEn(x, y, nLinea));
+            enemigos.add(enemigo);
+
+        } else {
+            throw new IOException("Linea " + nLinea
+                    + ": codigo desconocido '" + c[0] + "'");
+        }
+    }
+}
+
+// Devuelve la casilla pedida si las coordenadas estan dentro.
+private Casilla casillaEn(int x, int y, int nLinea)
+        throws IOException {
+    if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+        throw new IOException("Linea " + nLinea
+                + ": coordenadas fuera del tablero (" + x + "," + y + ")");
+    }
+
+    return tablero[x][y];
+}
 
     // Valida las n lineas de objetos que siguen a un CONT o PE.
     private int saltarObjetos(List<String> lineas, int i, int n)
