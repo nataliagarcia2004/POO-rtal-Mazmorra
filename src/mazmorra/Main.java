@@ -181,7 +181,7 @@ private void importarPartida() {
     
    //----------- TABLERO 
     // Imprime el tablero 8x8: x es la columna e y es la fila
-public void mostrarTablero(Casilla[][] tablero, Casilla salida) {
+private void mostrarTablero(Casilla[][] tablero, Casilla salida) {
     System.out.println();
     System.out.println("=== TABLERO ===");
     System.out.println("  0 1 2 3 4 5 6 7");
